@@ -5,6 +5,8 @@
 return [
     // 内置Html和Console两种方式 支持扩展
     'type'    => 'console',
+    // 使用 HTML 调试面板时加载米柚CMS 模板。
+    'file'    => dirname(__DIR__) . '/public/tpl/page_trace.tpl',
     // 读取的日志通道名
     'channel' => '',
     'tabs' => [

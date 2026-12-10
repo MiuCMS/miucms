@@ -131,11 +131,12 @@ class Document extends Model
             if(!isset($param['release_time']) || $param['release_time'] === ''){
                 $param['release_time']=time();
             }
-            $channelId = (int) Db::name('nav')->where('id', (int) ($param['nav_id'] ?? 0))->value('channel_id');
+            $channelId = (int) Db::name('nav')->where('id', (int) ($param['nav_id'] ?? 0))->where('is_del', 0)->value('channel_id');
             $tableName = (string) Db::name('channel')->where('id', $channelId)->value('table');
             if ($channelId < 1 || $tableName === '') {
                 throw new \RuntimeException('栏目所属内容模型无效，无法保存文档');
             }
+            ChannelField::filterPostedFields($channelId, (int) $param['nav_id'], 'doc_model', $param, $translations);
             \app\services\PluginService::autoTranslatePosted('document', $translations, $param);
             \app\services\PluginService::autoTranslatePosted('doc_model', $translations, $param, $tableName, $channelId);
             //事务写入主表和附加表
@@ -214,11 +215,12 @@ class Document extends Model
             if(isset($param['release_time']) && $param['release_time'] !== ''){
                 $param['release_time']=strtotime($param['release_time']);
             }
-            $channelId = (int) Db::name('nav')->where('id', (int) ($param['nav_id'] ?? 0))->value('channel_id');
+            $channelId = (int) Db::name('nav')->where('id', (int) ($param['nav_id'] ?? 0))->where('is_del', 0)->value('channel_id');
             $tableName = (string) Db::name('channel')->where('id', $channelId)->value('table');
             if ($channelId < 1 || $tableName === '') {
                 throw new \RuntimeException('栏目所属内容模型无效，无法保存文档');
             }
+            ChannelField::filterPostedFields($channelId, (int) $param['nav_id'], 'doc_model', $param, $translations);
             \app\services\PluginService::autoTranslatePosted('document', $translations, $param);
             \app\services\PluginService::autoTranslatePosted('doc_model', $translations, $param, $tableName, $channelId);
             //事务写入主表和附加表

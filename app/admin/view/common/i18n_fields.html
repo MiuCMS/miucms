@@ -17,7 +17,7 @@
 					<textarea id="miu-i18n-html-output-{$language.code}" name="translations[{$language.code}][{$field.entity_type}][{$field.name}]" class="layui-hide miu-i18n-html-output">{$field.value|default=''}</textarea>
 					{elseif condition="isset($field.editor) && $field.editor eq 'markdown' && isset($editor) && $editor eq '1'"}
 					{else/}
-					<div class="layui-form-item">
+					<div class="layui-form-item"{if condition="$field.entity_type eq 'doc_model'"} data-doc-model-field="{$field.name}"{/if}>
 						<label class="layui-form-label">{$field.label}</label>
 						<div class="layui-input-block">
 							{if condition="isset($field.editor) && $field.editor eq 'tinymce' && isset($editor) && $editor eq '1'"}

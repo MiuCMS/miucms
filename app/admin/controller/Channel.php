@@ -225,7 +225,9 @@ class Channel extends BaseController
 					return to_assign(1, '模型或字段标识无效');
 				}
 
+				$param = $this->prepareFieldNavScope($param);
 				$result=Db::transaction(function () use($param, $field, $tableName){
+                    $this->validateFieldNavScope($param);
                     // 获取旧字段名
 					$oldName = (string) $field['name'];
 					$res = ChannelField::where(['id' => $param['id']])->strict(false)->field(true)->update($param);
@@ -285,7 +287,9 @@ class Channel extends BaseController
 
                 $param['add_time'] = time();
                 $param['maxlength'] = 250;
+				$param = $this->prepareFieldNavScope($param);
 				$result=Db::transaction(function () use($param, $tableName){
+                    $this->validateFieldNavScope($param);
                     $res = ChannelField::strict(false)->field(true)->insertGetId($param);
 
                     // 字段不存在才 ADD
@@ -318,17 +322,97 @@ class Channel extends BaseController
 		else{
 			$id = isset($param['id']) ? $param['id'] : 0;
             $channel_id = isset($param['channel_id']) ? $param['channel_id'] : 0;
+            $field = [];
 			if ($id > 0) {
 				$field = Db::name('ChannelField')->where(['id' => $id])->find();
+                if (!$field) {
+                    throw new \think\exception\HttpException(404, '字段不存在');
+                }
 				View::assign('field', $field);
                 $channel_id = $field['channel_id'];
 			}
 
+            $scope = ChannelField::navScope($field);
+            $navOptions = $this->fieldNavOptions((int) $channel_id);
+            $activeSelection = array_values(array_intersect($scope ?? [], array_column($navOptions, 'id')));
+            View::assign('fieldNavOptions', $navOptions);
+            View::assign('fieldNavSelected', json_encode($scope === null ? null : $activeSelection));
 			View::assign('id', $id);
 			View::assign('channel_id', $channel_id);
 			View::assign('field_types', get_field_type());
 			return view();
 		}
+    }
+
+    private function prepareFieldNavScope(array $param): array
+    {
+        $selection = $param['field_nav_selection'] ?? '';
+        unset($param['field_nav_selection'], $param['display_nav_ids']);
+        if ($selection === '') {
+            return $param;
+        }
+        if ($selection === 'all') {
+            if (in_array('display_nav_ids', Db::connect()->getTableFields(Db::name('channel_field')->getTable()), true)) {
+                $param['display_nav_ids'] = null;
+            }
+            return $param;
+        }
+        $ids = is_string($selection) ? json_decode($selection) : null;
+        if (!is_array($ids) || !$ids) {
+            to_assign(1, '请至少选择一个栏目');
+        }
+        foreach ($ids as $id) {
+            if (!is_int($id) || $id < 1) {
+                to_assign(1, '栏目选择无效，请重新选择');
+            }
+        }
+        try {
+            ChannelField::ensureNavScopeColumn();
+        } catch (\Throwable $exception) {
+            return to_assign(1, '无法添加字段显示栏目配置，请检查数据库结构修改权限');
+        }
+        $param['display_nav_ids'] = json_encode(array_values(array_unique($ids)));
+        return $param;
+    }
+
+    private function validateFieldNavScope(array $param): void
+    {
+        $ids = ChannelField::navScope($param);
+        if ($ids === null) {
+            return;
+        }
+        $navs = Db::name('nav')->where(['channel_id' => $param['channel_id'], 'status' => 1, 'is_del' => 0])
+            ->whereIn('id', $ids)->field('id')->lock(true)->select();
+        if (count($navs) !== count($ids)) {
+            to_assign(1, '栏目选择无效，请重新选择');
+        }
+    }
+
+    private function fieldNavOptions(int $channelId): array
+    {
+        $navs = get_navs()->toArray();
+        $navIds = array_column($navs, 'id', 'id');
+        foreach ($navs as &$nav) {
+            if (!isset($navIds[$nav['pid']])) {
+                $nav['pid'] = 0;
+            }
+        }
+        unset($nav);
+        $options = [];
+        $walk = static function (array $tree, int $depth) use (&$walk, &$options, $channelId): void {
+            foreach ($tree as $nav) {
+                if ((int) $nav['channel_id'] === $channelId) {
+                    $options[] = [
+                        'id' => (int) $nav['id'],
+                        'title' => str_repeat('　', $depth) . ($depth ? '└ ' : '') . $nav['title'],
+                        'hidden' => (int) $nav['is_show'] === 1,
+                    ];
+                }
+                $walk($nav['list'] ?? [], $depth + 1);
+            }
+        };
+        $walk(list_to_tree($navs), 0);
+        return $options;
     }
 
     //删除幻灯片

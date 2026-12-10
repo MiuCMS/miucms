@@ -15,7 +15,7 @@
   </div>
 </script>
 <script type="text/html" id="handle">
-	{{# if(d.is_system!=1 && d.is_important!=1){ }}
+	{{# if(d.is_system!=1 ){ }}
 		<div class="layui-btn-group"><button class="layui-btn layui-btn-xs" lay-event="edit">编辑</button><button class="layui-btn layui-btn-danger layui-btn-xs" lay-event="del">删除</button></div>
 	{{#  } else { }}
 		<div class="layui-btn-group"><button class="layui-btn layui-btn-xs layui-btn-disabled" disabled>编辑</button><button class="layui-btn layui-btn-danger layui-btn-xs layui-btn-disabled" disabled>删除</button></div>

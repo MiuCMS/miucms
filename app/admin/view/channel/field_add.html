@@ -55,6 +55,18 @@
         </div>
         <div class="layui-form-mid layui-text-em">显示在发布页字段右侧的提示说明文字</div>
       </div>
+      <div class="layui-form-item">
+        <label class="layui-form-label">显示栏目</label>
+        <div class="layui-input-block">
+          <div class="layui-input-group">
+            <button type="button" class="layui-btn layui-btn-primary" id="fieldNavChoose">选择栏目</button>
+            <span id="fieldNavAll" style="padding-left:10px;">全部栏目</span>
+            <span id="fieldNavCount" class="layui-hide" style="padding-left:10px;"><span>已选栏目</span> <strong></strong></span>
+            <span id="fieldNavUnavailable" class="layui-font-orange layui-hide" style="padding-left:10px;">原选栏目已不可用，请重新选择</span>
+          </div>
+          <input type="hidden" name="field_nav_selection" id="fieldNavSelection" data-saved="{$fieldNavSelected}">
+        </div>
+      </div>
     <div class="layui-form-item">
       <label class="layui-form-label">状态</label>
       <div class="layui-input-block">
@@ -81,14 +93,70 @@
     <!--		<button type="reset" class="layui-btn layui-btn-primary">重置</button>-->
   </div>
 </form>
+<template id="fieldNavPicker">
+  <div class="layui-form" lay-filter="fieldNavPicker" style="padding:16px 20px;max-height:54vh;overflow:auto;">
+    {volist name="fieldNavOptions" id="navOption" empty="当前模型暂无可选栏目"}
+    <div style="margin-bottom:8px;">
+      <input type="checkbox" name="field_nav_option" value="{$navOption.id}" lay-skin="primary">
+      <div lay-checkbox>{$navOption.title}{if condition="$navOption.hidden"} <span class="layui-font-orange">[隐]</span>{/if}</div>
+    </div>
+    {/volist}
+  </div>
+</template>
 {/block}
 <!-- /主体 -->
 
 <!-- 脚本 -->
 {block name="script"}
 <script>
-  layui.use(['tool'],function(){
-    var form = layui.form,tool=layui.tool;
+  layui.use(['form', 'layer', 'tool'],function(){
+    var form = layui.form, layer = layui.layer, tool = layui.tool;
+    var $navSelection = $('#fieldNavSelection');
+    var selectedNavs = JSON.parse($navSelection.attr('data-saved'));
+
+    function renderNavSelection() {
+      var specified = selectedNavs !== null;
+      $('#fieldNavAll').toggleClass('layui-hide', specified);
+      $('#fieldNavCount').toggleClass('layui-hide', !specified || selectedNavs.length === 0)
+        .find('strong').text(specified ? selectedNavs.length : '');
+      $('#fieldNavUnavailable').toggleClass('layui-hide', !specified || selectedNavs.length !== 0);
+    }
+
+    renderNavSelection();
+    $('#fieldNavChoose').on('click', function () {
+      layer.open({
+        id: 'fieldNavPickerDialog',
+        type: 1,
+        title: '选择栏目',
+        area: [Math.min(520, $(window).width() - 24) + 'px', 'auto'],
+        content: $('#fieldNavPicker').html(),
+        btn: ['使用所选栏目', '使用全部栏目'],
+        success: function (layero) {
+          layero.find('input[name="field_nav_option"]').each(function () {
+            this.checked = selectedNavs !== null && selectedNavs.indexOf(Number(this.value)) !== -1;
+          });
+          form.render('checkbox', 'fieldNavPicker');
+        },
+        yes: function (index, layero) {
+          var ids = layero.find('input[name="field_nav_option"]:checked').map(function () {
+            return Number(this.value);
+          }).get();
+          if (!ids.length) {
+            layer.msg('请至少选择一个栏目');
+            return;
+          }
+          selectedNavs = ids;
+          $navSelection.val(JSON.stringify(ids));
+          renderNavSelection();
+          layer.close(index);
+        },
+        btn2: function () {
+          selectedNavs = null;
+          $navSelection.val('all');
+          renderNavSelection();
+        }
+      });
+    });
     form.verify({
       name:function(value, elem) {
         if (!/^[a-z][a-z0-9_]{2,15}$/.test(value)) {

@@ -1,6 +1,71 @@
 SET FOREIGN_KEY_CHECKS=0;
 
 -- ----------------------------
+-- Table structure for miu_access_bot_stat
+-- ----------------------------
+DROP TABLE IF EXISTS `miu_access_bot_stat`;
+CREATE TABLE `miu_access_bot_stat` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `event_key` char(64) CHARACTER SET ascii DEFAULT NULL,
+  `bot_name` varchar(40) NOT NULL,
+  `ip` varchar(45) CHARACTER SET ascii NOT NULL,
+  `page_url` varchar(500) NOT NULL,
+  `status_code` smallint(5) unsigned NOT NULL,
+  `collector` varchar(8) CHARACTER SET ascii NOT NULL,
+  `verified` tinyint(3) unsigned NOT NULL DEFAULT '0',
+  `checked_at` int(10) unsigned NOT NULL DEFAULT '0',
+  `create_time` int(10) unsigned NOT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `idx_event_key` (`event_key`),
+  KEY `idx_create_time` (`create_time`),
+  KEY `idx_bot_verify` (`bot_name`,`checked_at`,`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='爬虫访问统计' AUTO_INCREMENT=1;
+
+-- ----------------------------
+-- Records of miu_access_bot_stat
+-- ----------------------------
+
+-- ----------------------------
+-- Table structure for miu_access_stat
+-- ----------------------------
+DROP TABLE IF EXISTS `miu_access_stat`;
+CREATE TABLE `miu_access_stat` (
+  `id` int(11) unsigned NOT NULL AUTO_INCREMENT COMMENT '主键',
+  `visitor_id` varchar(64) NOT NULL DEFAULT '' COMMENT '访客标识（前端 localStorage 生成，用于区分同一个人）',
+  `ip` varchar(64) NOT NULL DEFAULT '' COMMENT '访客IP',
+  `browser` varchar(32) NOT NULL DEFAULT '' COMMENT '浏览器',
+  `os` varchar(32) NOT NULL DEFAULT '' COMMENT '操作系统',
+  `page_url` varchar(500) NOT NULL DEFAULT '' COMMENT '受访页面完整网址',
+  `page_title` varchar(255) NOT NULL DEFAULT '' COMMENT '页面标题',
+  `from_page` varchar(500) NOT NULL DEFAULT '' COMMENT '来源页面地址',
+  `source_site` varchar(255) NOT NULL DEFAULT '' COMMENT '来源站点域名，空=直接访问',
+  `status_code` smallint(5) unsigned NOT NULL DEFAULT '0' COMMENT 'HTTP状态码，0=未知',
+  `is_entry` tinyint(1) NOT NULL DEFAULT '0' COMMENT '是否本次会话的入口页',
+  `stay_time` int(11) unsigned NOT NULL DEFAULT '0' COMMENT '停留时长（秒）',
+  `create_time` int(11) NOT NULL DEFAULT '0' COMMENT '首次打开时间',
+  `update_time` int(11) NOT NULL DEFAULT '0' COMMENT '最后更新时间',
+  `session_id` char(32) CHARACTER SET ascii NOT NULL DEFAULT '',
+  `source_type` varchar(16) CHARACTER SET ascii NOT NULL DEFAULT 'unknown',
+  `session_source` varchar(255) NOT NULL DEFAULT '',
+  `utm_source` varchar(100) NOT NULL DEFAULT '',
+  `utm_medium` varchar(100) NOT NULL DEFAULT '',
+  `utm_campaign` varchar(100) NOT NULL DEFAULT '',
+  `device_type` varchar(16) CHARACTER SET ascii NOT NULL DEFAULT 'unknown',
+  PRIMARY KEY (`id`),
+  KEY `idx_create_time` (`create_time`),
+  KEY `idx_page_url` (`page_url`(191)),
+  KEY `idx_is_entry` (`is_entry`),
+  KEY `idx_ip` (`ip`),
+  KEY `idx_visitor_id` (`visitor_id`),
+  KEY `idx_visitor_time` (`visitor_id`,`create_time`,`id`),
+  KEY `idx_session_time` (`session_id`,`create_time`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='前台访问统计' AUTO_INCREMENT=1;
+
+-- ----------------------------
+-- Records of miu_access_stat
+-- ----------------------------
+
+-- ----------------------------
 -- Table structure for miu_admin
 -- ----------------------------
 DROP TABLE IF EXISTS `miu_admin`;
@@ -366,52 +431,53 @@ CREATE TABLE `miu_channel_field` (
   `update_time` int(11) NOT NULL DEFAULT '0' COMMENT '更新时间',
   `set_type` tinyint(3) DEFAULT '0' COMMENT '区域选择时使用是否为三级联动,1-是',
   `unit` varchar(10) DEFAULT NULL COMMENT '默认单位',
+  `display_nav_ids` text NULL COMMENT '后台显示栏目ID（NULL为全部栏目）',
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB AUTO_INCREMENT=1087 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='自定义字段表';
 
 -- ----------------------------
 -- Records of miu_channel_field
 -- ----------------------------
-INSERT INTO `miu_channel_field` VALUES ('1', 'add_time', '0', '新增时间', 'datetime', 'int(11)', '250', '', '', '0', '0', '0', '0', '1', '0', '0', '1', '1533091575', '1533091575', '0', '');
-INSERT INTO `miu_channel_field` VALUES ('2', 'update_time', '0', '更新时间', 'datetime', 'int(11)', '250', '', '', '0', '0', '0', '0', '1', '0', '0', '1', '1533091601', '1533091601', '0', '');
-INSERT INTO `miu_channel_field` VALUES ('3', 'aid', '0', '文档ID', 'int', 'int(11)', '250', '', '', '0', '0', '0', '0', '1', '0', '0', '1', '1533091624', '1533091624', '0', '');
-INSERT INTO `miu_channel_field` VALUES ('4', 'nav_id', '0', '当前栏目ID', 'int', 'int(11)', '250', '', '', '0', '0', '0', '0', '1', '0', '0', '1', '1533091930', '1533091930', '0', '');
-INSERT INTO `miu_channel_field` VALUES ('5', 'channel_id', '0', '模型ID', 'int', 'int(11)', '250', '', '', '0', '0', '0', '0', '1', '0', '0', '1', '1533092214', '1533092214', '0', '');
-INSERT INTO `miu_channel_field` VALUES ('6', 'is_b', '0', '是否加粗', 'switch', 'tinyint(1)', '250', '0', '', '0', '0', '0', '0', '1', '0', '0', '1', '1533092246', '1533092246', '0', '');
-INSERT INTO `miu_channel_field` VALUES ('7', 'title', '0', '文档标题', 'text', 'varchar(255)', '250', '', '', '0', '0', '0', '0', '1', '0', '0', '1', '1533092381', '1533092381', '0', '');
-INSERT INTO `miu_channel_field` VALUES ('8', 'litpic', '0', '缩略图', 'img', 'varchar(255)', '250', '', '', '0', '0', '0', '0', '1', '0', '0', '1', '1533092398', '1533092398', '0', '');
-INSERT INTO `miu_channel_field` VALUES ('9', 'is_head', '0', '是否头条', 'switch', 'tinyint(1)', '250', '0', '', '0', '0', '0', '0', '1', '0', '0', '1', '1533092420', '1533092420', '0', '');
-INSERT INTO `miu_channel_field` VALUES ('10', 'is_special', '0', '是否特荐', 'switch', 'tinyint(1)', '250', '0', '', '0', '0', '0', '0', '1', '0', '0', '1', '1533092439', '1533092439', '0', '');
-INSERT INTO `miu_channel_field` VALUES ('11', 'is_top', '0', '是否置顶', 'switch', 'tinyint(1)', '250', '0', '', '0', '0', '0', '0', '1', '0', '0', '1', '1533092454', '1533092454', '0', '');
-INSERT INTO `miu_channel_field` VALUES ('12', 'is_recom', '0', '是否推荐', 'switch', 'tinyint(1)', '250', '0', '', '0', '0', '0', '0', '1', '0', '0', '1', '1533092468', '1533092468', '0', '');
-INSERT INTO `miu_channel_field` VALUES ('13', 'is_jump', '0', '是否跳转', 'switch', 'tinyint(1)', '250', '0', '', '0', '0', '0', '0', '1', '0', '0', '1', '1533092484', '1533092484', '0', '');
-INSERT INTO `miu_channel_field` VALUES ('14', 'author', '0', '编辑者', 'text', 'varchar(255)', '250', '', '', '0', '0', '0', '0', '1', '0', '0', '1', '1533092498', '1533092498', '0', '');
-INSERT INTO `miu_channel_field` VALUES ('15', 'click', '0', '浏览量', 'int', 'int(11)', '250', '1', '', '0', '0', '0', '0', '1', '0', '0', '1', '1533092512', '1533092512', '0', '');
-INSERT INTO `miu_channel_field` VALUES ('16', 'arcrank', '0', '阅读权限', 'select', 'tinyint(1)', '250', '1', '', '0', '0', '0', '0', '1', '0', '0', '1', '1533092534', '1533092534', '0', '');
-INSERT INTO `miu_channel_field` VALUES ('17', 'jumplinks', '0', '跳转链接', 'text', 'varchar(255)', '250', '', '', '0', '0', '0', '0', '1', '0', '0', '1', '1533092553', '1533092553', '0', '');
-INSERT INTO `miu_channel_field` VALUES ('19', 'seo_title', '0', 'SEO标题', 'text', 'varchar(255)', '250', '', '', '0', '0', '0', '0', '1', '0', '0', '1', '1533092713', '1533092713', '0', '');
-INSERT INTO `miu_channel_field` VALUES ('20', 'seo_keywords', '0', 'SEO关键词', 'text', 'varchar(255)', '250', '', '', '0', '0', '0', '0', '1', '0', '0', '1', '1533092725', '1533092725', '0', '');
-INSERT INTO `miu_channel_field` VALUES ('21', 'seo_description', '0', 'SEO描述', 'multitext', 'varchar(255)', '250', '', '', '0', '0', '0', '0', '1', '0', '0', '1', '1533092739', '1533092739', '0', '');
-INSERT INTO `miu_channel_field` VALUES ('22', 'status', '0', '状态', 'switch', 'tinyint(1)', '250', '1', '', '0', '0', '0', '0', '1', '0', '0', '1', '1533092753', '1533092753', '0', '');
-INSERT INTO `miu_channel_field` VALUES ('23', 'sort', '0', '排序号', 'int', 'int(11)', '250', '0', '越小越靠前', '0', '0', '0', '0', '1', '0', '0', '1', '1533092766', '1533092766', '0', '');
-INSERT INTO `miu_channel_field` VALUES ('1068', 'imgs', '2', '图片集', 'imgs', 'text', '250', '', '', '0', '0', '0', '0', '0', '1', '100', '1', '1790229125', '0', '0', '');
-INSERT INTO `miu_channel_field` VALUES ('1069', 'imgs', '3', '图片集', 'imgs', 'text', '250', '', '建议尺寸：800*800像素，可以拖拽图片调整顺序', '0', '0', '0', '0', '0', '1', '100', '1', '1790231956', '0', '0', '');
-INSERT INTO `miu_channel_field` VALUES ('1070', 'price', '3', '产品价格', 'decimal', 'float(18,2)', '250', '', '元', '0', '0', '0', '0', '0', '1', '100', '1', '1790232019', '0', '0', '');
-INSERT INTO `miu_channel_field` VALUES ('1071', 'buy_url', '3', '购买地址', 'text', 'varchar(255)', '250', '', '', '0', '0', '0', '0', '0', '1', '100', '1', '1790232090', '0', '0', '');
-INSERT INTO `miu_channel_field` VALUES ('1072', 'download', '4', '上传文件', 'download', 'text', '250', '', '', '0', '0', '0', '0', '0', '1', '100', '1', '1790253532', '0', '0', '');
-INSERT INTO `miu_channel_field` VALUES ('1073', 'word_location', '5', '工作地点', 'text', 'varchar(255)', '250', '', '', '0', '0', '0', '0', '0', '1', '100', '1', '1790269253', '0', '0', '');
-INSERT INTO `miu_channel_field` VALUES ('1074', 'educational', '5', '学历要求', 'text', 'varchar(255)', '250', '', '', '0', '0', '0', '0', '0', '1', '100', '1', '1790269309', '0', '0', '');
-INSERT INTO `miu_channel_field` VALUES ('1075', 'salary', '5', '薪资待遇', 'radio', 'varchar(255)', '250', '1000-3000|3000-5000|5000-8000|8000-10000|10000-15000|15000-20000|20000+', '', '0', '0', '0', '0', '0', '1', '100', '1', '1790269447', '1790270530', '0', '');
-INSERT INTO `miu_channel_field` VALUES ('1076', 'working_years', '5', '工作年限', 'radio', 'varchar(255)', '250', '无要求|1-3年|3-5年|5-10年|10年+', '', '0', '0', '0', '0', '0', '1', '100', '1', '1790269551', '1790269563', '0', '');
-INSERT INTO `miu_channel_field` VALUES ('1077', 'recruit_num', '5', '招聘人数', 'radio', 'varchar(255)', '250', '1-5人|5-10人|10-30人|30+', '', '0', '0', '0', '0', '0', '1', '100', '1', '1790269665', '1790330276', '0', '');
-INSERT INTO `miu_channel_field` VALUES ('1079', 'videos', '9', '视频集', 'video', 'mediumtext', '250', '', '视频播放地址，每行填写一集，格式：集数$播放地址', '0', '0', '0', '0', '0', '1', '100', '1', '1792322890', '0', '0', '');
-INSERT INTO `miu_channel_field` VALUES ('1080', 'size', '4', '软件大小', 'text', 'varchar(255)', '250', '', '', '0', '0', '0', '0', '0', '0', '100', '1', '1792400511', '0', '0', '');
-INSERT INTO `miu_channel_field` VALUES ('1081', 'language', '4', '软件语言', 'select', 'varchar(255)', '250', '简体中文|繁体中文|英文', '', '0', '0', '0', '0', '0', '0', '100', '1', '1792400573', '0', '0', '');
-INSERT INTO `miu_channel_field` VALUES ('1082', 'softtype', '4', '软件类型', 'select', 'varchar(255)', '250', '国产软件|国外软件', '', '0', '0', '0', '0', '0', '0', '100', '1', '1792400613', '0', '0', '');
-INSERT INTO `miu_channel_field` VALUES ('1083', 'authorization', '4', '软件授权', 'select', 'varchar(255)', '250', '免费软件|付费软件|部分功能免费', '', '0', '0', '0', '0', '0', '0', '100', '1', '1792400704', '0', '0', '');
-INSERT INTO `miu_channel_field` VALUES ('1084', 'updatetime', '4', '更新时间', 'datetime', 'varchar(32)', '250', '', '', '0', '0', '0', '0', '0', '0', '100', '1', '1792400734', '0', '0', '');
-INSERT INTO `miu_channel_field` VALUES ('1085', 'typecate', '4', '软件类别', 'select', 'varchar(255)', '250', '网络软件|系统工具|应用软件|联络聊天|图形图像|多媒体类|游戏娱乐|安全相关|教育教学|手机软件', '', '0', '0', '0', '0', '0', '0', '100', '1', '1792400802', '0', '0', '');
-INSERT INTO `miu_channel_field` VALUES ('1086', 'authorurl', '4', '开发者官网', 'text', 'varchar(255)', '250', 'https://', 'https://', '0', '0', '0', '0', '0', '0', '100', '1', '1792400895', '1792434292', '0', '');
+INSERT INTO `miu_channel_field` VALUES ('1', 'add_time', '0', '新增时间', 'datetime', 'int(11)', '250', '', '', '0', '0', '0', '0', '1', '0', '0', '1', '1533091575', '1533091575', '0', '', NULL);
+INSERT INTO `miu_channel_field` VALUES ('2', 'update_time', '0', '更新时间', 'datetime', 'int(11)', '250', '', '', '0', '0', '0', '0', '1', '0', '0', '1', '1533091601', '1533091601', '0', '', NULL);
+INSERT INTO `miu_channel_field` VALUES ('3', 'aid', '0', '文档ID', 'int', 'int(11)', '250', '', '', '0', '0', '0', '0', '1', '0', '0', '1', '1533091624', '1533091624', '0', '', NULL);
+INSERT INTO `miu_channel_field` VALUES ('4', 'nav_id', '0', '当前栏目ID', 'int', 'int(11)', '250', '', '', '0', '0', '0', '0', '1', '0', '0', '1', '1533091930', '1533091930', '0', '', NULL);
+INSERT INTO `miu_channel_field` VALUES ('5', 'channel_id', '0', '模型ID', 'int', 'int(11)', '250', '', '', '0', '0', '0', '0', '1', '0', '0', '1', '1533092214', '1533092214', '0', '', NULL);
+INSERT INTO `miu_channel_field` VALUES ('6', 'is_b', '0', '是否加粗', 'switch', 'tinyint(1)', '250', '0', '', '0', '0', '0', '0', '1', '0', '0', '1', '1533092246', '1533092246', '0', '', NULL);
+INSERT INTO `miu_channel_field` VALUES ('7', 'title', '0', '文档标题', 'text', 'varchar(255)', '250', '', '', '0', '0', '0', '0', '1', '0', '0', '1', '1533092381', '1533092381', '0', '', NULL);
+INSERT INTO `miu_channel_field` VALUES ('8', 'litpic', '0', '缩略图', 'img', 'varchar(255)', '250', '', '', '0', '0', '0', '0', '1', '0', '0', '1', '1533092398', '1533092398', '0', '', NULL);
+INSERT INTO `miu_channel_field` VALUES ('9', 'is_head', '0', '是否头条', 'switch', 'tinyint(1)', '250', '0', '', '0', '0', '0', '0', '1', '0', '0', '1', '1533092420', '1533092420', '0', '', NULL);
+INSERT INTO `miu_channel_field` VALUES ('10', 'is_special', '0', '是否特荐', 'switch', 'tinyint(1)', '250', '0', '', '0', '0', '0', '0', '1', '0', '0', '1', '1533092439', '1533092439', '0', '', NULL);
+INSERT INTO `miu_channel_field` VALUES ('11', 'is_top', '0', '是否置顶', 'switch', 'tinyint(1)', '250', '0', '', '0', '0', '0', '0', '1', '0', '0', '1', '1533092454', '1533092454', '0', '', NULL);
+INSERT INTO `miu_channel_field` VALUES ('12', 'is_recom', '0', '是否推荐', 'switch', 'tinyint(1)', '250', '0', '', '0', '0', '0', '0', '1', '0', '0', '1', '1533092468', '1533092468', '0', '', NULL);
+INSERT INTO `miu_channel_field` VALUES ('13', 'is_jump', '0', '是否跳转', 'switch', 'tinyint(1)', '250', '0', '', '0', '0', '0', '0', '1', '0', '0', '1', '1533092484', '1533092484', '0', '', NULL);
+INSERT INTO `miu_channel_field` VALUES ('14', 'author', '0', '编辑者', 'text', 'varchar(255)', '250', '', '', '0', '0', '0', '0', '1', '0', '0', '1', '1533092498', '1533092498', '0', '', NULL);
+INSERT INTO `miu_channel_field` VALUES ('15', 'click', '0', '浏览量', 'int', 'int(11)', '250', '1', '', '0', '0', '0', '0', '1', '0', '0', '1', '1533092512', '1533092512', '0', '', NULL);
+INSERT INTO `miu_channel_field` VALUES ('16', 'arcrank', '0', '阅读权限', 'select', 'tinyint(1)', '250', '1', '', '0', '0', '0', '0', '1', '0', '0', '1', '1533092534', '1533092534', '0', '', NULL);
+INSERT INTO `miu_channel_field` VALUES ('17', 'jumplinks', '0', '跳转链接', 'text', 'varchar(255)', '250', '', '', '0', '0', '0', '0', '1', '0', '0', '1', '1533092553', '1533092553', '0', '', NULL);
+INSERT INTO `miu_channel_field` VALUES ('19', 'seo_title', '0', 'SEO标题', 'text', 'varchar(255)', '250', '', '', '0', '0', '0', '0', '1', '0', '0', '1', '1533092713', '1533092713', '0', '', NULL);
+INSERT INTO `miu_channel_field` VALUES ('20', 'seo_keywords', '0', 'SEO关键词', 'text', 'varchar(255)', '250', '', '', '0', '0', '0', '0', '1', '0', '0', '1', '1533092725', '1533092725', '0', '', NULL);
+INSERT INTO `miu_channel_field` VALUES ('21', 'seo_description', '0', 'SEO描述', 'multitext', 'varchar(255)', '250', '', '', '0', '0', '0', '0', '1', '0', '0', '1', '1533092739', '1533092739', '0', '', NULL);
+INSERT INTO `miu_channel_field` VALUES ('22', 'status', '0', '状态', 'switch', 'tinyint(1)', '250', '1', '', '0', '0', '0', '0', '1', '0', '0', '1', '1533092753', '1533092753', '0', '', NULL);
+INSERT INTO `miu_channel_field` VALUES ('23', 'sort', '0', '排序号', 'int', 'int(11)', '250', '0', '越小越靠前', '0', '0', '0', '0', '1', '0', '0', '1', '1533092766', '1533092766', '0', '', NULL);
+INSERT INTO `miu_channel_field` VALUES ('1068', 'imgs', '2', '图片集', 'imgs', 'text', '250', '', '', '0', '0', '0', '0', '0', '1', '100', '1', '1790229125', '0', '0', '', NULL);
+INSERT INTO `miu_channel_field` VALUES ('1069', 'imgs', '3', '图片集', 'imgs', 'text', '250', '', '建议尺寸：800*800像素，可以拖拽图片调整顺序', '0', '0', '0', '0', '0', '1', '100', '1', '1790231956', '0', '0', '', NULL);
+INSERT INTO `miu_channel_field` VALUES ('1070', 'price', '3', '产品价格', 'decimal', 'float(18,2)', '250', '', '元', '0', '0', '0', '0', '0', '1', '100', '1', '1790232019', '0', '0', '', NULL);
+INSERT INTO `miu_channel_field` VALUES ('1071', 'buy_url', '3', '购买地址', 'text', 'varchar(255)', '250', '', '', '0', '0', '0', '0', '0', '1', '100', '1', '1790232090', '0', '0', '', NULL);
+INSERT INTO `miu_channel_field` VALUES ('1072', 'download', '4', '上传文件', 'download', 'text', '250', '', '', '0', '0', '0', '0', '0', '1', '100', '1', '1790253532', '0', '0', '', NULL);
+INSERT INTO `miu_channel_field` VALUES ('1073', 'word_location', '5', '工作地点', 'text', 'varchar(255)', '250', '', '', '0', '0', '0', '0', '0', '1', '100', '1', '1790269253', '0', '0', '', NULL);
+INSERT INTO `miu_channel_field` VALUES ('1074', 'educational', '5', '学历要求', 'text', 'varchar(255)', '250', '', '', '0', '0', '0', '0', '0', '1', '100', '1', '1790269309', '0', '0', '', NULL);
+INSERT INTO `miu_channel_field` VALUES ('1075', 'salary', '5', '薪资待遇', 'radio', 'varchar(255)', '250', '1000-3000|3000-5000|5000-8000|8000-10000|10000-15000|15000-20000|20000+', '', '0', '0', '0', '0', '0', '1', '100', '1', '1790269447', '1790270530', '0', '', NULL);
+INSERT INTO `miu_channel_field` VALUES ('1076', 'working_years', '5', '工作年限', 'radio', 'varchar(255)', '250', '无要求|1-3年|3-5年|5-10年|10年+', '', '0', '0', '0', '0', '0', '1', '100', '1', '1790269551', '1790269563', '0', '', NULL);
+INSERT INTO `miu_channel_field` VALUES ('1077', 'recruit_num', '5', '招聘人数', 'radio', 'varchar(255)', '250', '1-5人|5-10人|10-30人|30+', '', '0', '0', '0', '0', '0', '1', '100', '1', '1790269665', '1790330276', '0', '', NULL);
+INSERT INTO `miu_channel_field` VALUES ('1079', 'videos', '9', '视频集', 'video', 'mediumtext', '250', '', '视频播放地址，每行填写一集，格式：集数$播放地址', '0', '0', '0', '0', '0', '1', '100', '1', '1792322890', '0', '0', '', NULL);
+INSERT INTO `miu_channel_field` VALUES ('1080', 'size', '4', '软件大小', 'text', 'varchar(255)', '250', '', '', '0', '0', '0', '0', '0', '0', '100', '1', '1792400511', '0', '0', '', NULL);
+INSERT INTO `miu_channel_field` VALUES ('1081', 'language', '4', '软件语言', 'select', 'varchar(255)', '250', '简体中文|繁体中文|英文', '', '0', '0', '0', '0', '0', '0', '100', '1', '1792400573', '0', '0', '', NULL);
+INSERT INTO `miu_channel_field` VALUES ('1082', 'softtype', '4', '软件类型', 'select', 'varchar(255)', '250', '国产软件|国外软件', '', '0', '0', '0', '0', '0', '0', '100', '1', '1792400613', '0', '0', '', NULL);
+INSERT INTO `miu_channel_field` VALUES ('1083', 'authorization', '4', '软件授权', 'select', 'varchar(255)', '250', '免费软件|付费软件|部分功能免费', '', '0', '0', '0', '0', '0', '0', '100', '1', '1792400704', '0', '0', '', NULL);
+INSERT INTO `miu_channel_field` VALUES ('1084', 'updatetime', '4', '更新时间', 'datetime', 'varchar(32)', '250', '', '', '0', '0', '0', '0', '0', '0', '100', '1', '1792400734', '0', '0', '', NULL);
+INSERT INTO `miu_channel_field` VALUES ('1085', 'typecate', '4', '软件类别', 'select', 'varchar(255)', '250', '网络软件|系统工具|应用软件|联络聊天|图形图像|多媒体类|游戏娱乐|安全相关|教育教学|手机软件', '', '0', '0', '0', '0', '0', '0', '100', '1', '1792400802', '0', '0', '', NULL);
+INSERT INTO `miu_channel_field` VALUES ('1086', 'authorurl', '4', '开发者官网', 'text', 'varchar(255)', '250', 'https://', 'https://', '0', '0', '0', '0', '0', '0', '100', '1', '1792400895', '1792434292', '0', '', NULL);
 
 -- ----------------------------
 -- Table structure for miu_clue
@@ -860,6 +926,45 @@ CREATE TABLE `miu_links` (
 -- Records of miu_links
 -- ----------------------------
 INSERT INTO `miu_links` VALUES ('1', '米柚CMS', '0', 'https://www.miucms.com', '1', '1', '1', '1624516962', '1624517078');
+
+-- ----------------------------
+-- Table structure for miu_miu_comment_comment
+-- ----------------------------
+DROP TABLE IF EXISTS `miu_miu_comment_comment`;
+CREATE TABLE `miu_miu_comment_comment` (
+  `id` int(10) unsigned NOT NULL AUTO_INCREMENT COMMENT '评论ID',
+  `doc_id` int(10) unsigned NOT NULL DEFAULT '0' COMMENT '文章ID',
+  `parent_id` int(10) unsigned NOT NULL DEFAULT '0' COMMENT '回复的评论ID',
+  `user_id` int(10) unsigned NOT NULL DEFAULT '0' COMMENT '会员ID，游客为0',
+  `nickname` varchar(40) NOT NULL DEFAULT '' COMMENT '评论昵称',
+  `email` varchar(190) NOT NULL DEFAULT '' COMMENT '游客邮箱，不公开展示',
+  `content` text NOT NULL COMMENT '评论内容',
+  `status` tinyint(3) unsigned NOT NULL DEFAULT '0' COMMENT '状态：0待审核，1通过，2拒绝',
+  `create_time` int(10) unsigned NOT NULL DEFAULT '0' COMMENT '提交时间',
+  PRIMARY KEY (`id`),
+  KEY `idx_doc_status_id` (`doc_id`,`status`,`id`),
+  KEY `idx_parent` (`parent_id`),
+  KEY `idx_email_time` (`email`,`create_time`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='文章评论' AUTO_INCREMENT=1;
+
+-- ----------------------------
+-- Records of miu_miu_comment_comment
+-- ----------------------------
+
+-- ----------------------------
+-- Table structure for miu_miu_comment_like
+-- ----------------------------
+DROP TABLE IF EXISTS `miu_miu_comment_like`;
+CREATE TABLE `miu_miu_comment_like` (
+  `comment_id` int(10) unsigned NOT NULL,
+  `voter_key` char(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+  PRIMARY KEY (`comment_id`,`voter_key`),
+  CONSTRAINT `miu_miu_comment_like_ibfk_1` FOREIGN KEY (`comment_id`) REFERENCES `miu_miu_comment_comment` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='文章评论点赞';
+
+-- ----------------------------
+-- Records of miu_miu_comment_like
+-- ----------------------------
 
 -- ----------------------------
 -- Table structure for miu_nav

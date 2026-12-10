@@ -617,7 +617,7 @@
 				function openAddDocLayer(navId) {
 					var addIndex = layer.open({
 						type: 2,
-						area: ['80%','90%'],
+						area: ['100%','100%'],
 						content: "{:url('admin/document/add')}?nav_id=" + navId,
 						maxmin: true,
 						title:['发布文档 <span class="layui-font-12 layui-font-gray" style="float: right;margin-right: 20px;"><i class="layui-icon layui-icon-leaf" style="font-size: 12px;"></i> Esc快速关闭当前页</span>', 'font-size: 16px;'],
@@ -783,7 +783,7 @@
 			else if (obj.event === 'edit') {
 				var editIndex = layer.open({
 					type: 2,
-					area: ['80%','90%'],
+					area: ['100%','100%'],
 					content: "{:url('admin/document/edit')}?id=" + obj.data.id,
 					maxmin: true,
 					title:['编辑文档 <span class="layui-font-12 layui-font-gray" style="float: right;margin-right: 20px;"><i class="layui-icon layui-icon-leaf" style="font-size: 12px;"></i> Esc快速关闭当前页</span>', 'font-size: 16px;'],
@@ -875,7 +875,7 @@
 			var id = obj.data.id;
 			var editIndex = layer.open({
 				type: 2,
-				area: ['80%','90%'],
+				area: ['100%','100%'],
 				content: "{:url('admin/document/edit')}?id=" + obj.data.id,
 				maxmin: true,
 				title:['编辑文档 <span class="layui-font-12 layui-font-gray" style="float: right;margin-right: 20px;"><i class="layui-icon layui-icon-leaf" style="font-size: 12px;"></i> Esc快速关闭当前页</span>', 'font-size: 16px;'],

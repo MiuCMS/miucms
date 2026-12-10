@@ -9,6 +9,8 @@ declare (strict_types = 1);
 
 namespace app\admin\controller;
 
+use app\admin\model\ChannelField;
+
 use app\admin\BaseController;
 use app\admin\validate\NavCheck;
 use app\home\service\ContentI18n;
@@ -230,12 +232,13 @@ class Nav extends BaseController
                 //写入附加表
                 $param['doc_id'] = $docId;
                 unset($param['id']);
-                $channel_id=Db::name('nav')->where('id','=',$docId)->value('channel_id');
+                $channel_id=Db::name('nav')->where('id','=',$docId)->where('is_del', 0)->value('channel_id');
                 $tableName=Db::name('channel')->where('id','=',$channel_id)->value('table');
                 $channelId = (int) $channel_id;
                 if ($channelId < 1 || !is_string($tableName) || $tableName === '') {
                     return to_assign(1, '栏目所属内容模型无效，无法保存内容');
                 }
+                ChannelField::filterPostedFields($channelId, $docId, 'nav_model', $param, $translations);
                 \app\services\PluginService::autoTranslatePosted('nav_model', $translations, $param, $tableName, $channelId);
                 Db::transaction(function () use ($tableName, $docId, $param, $translations, $channelId) {
                     $exists = Db::name($tableName)->where('doc_id', $docId)->find();
@@ -267,7 +270,10 @@ class Nav extends BaseController
 		} else {
             $id = isset($param['id']) ? $param['id'] : 0;
             $where['id'] = $id;
-            $nav = Db::name('Nav')->where($where)->find();
+            $nav = Db::name('Nav')->where($where)->where('is_del', 0)->find();
+            if (!$nav) {
+                throw new \think\exception\HttpException(404, '栏目不存在');
+            }
             $nid=Db::name('channel')->where(['id'=>$nav['channel_id']])->value('nid');
             View::assign('nid', $nid);
             //单页、留言模型：回显栏目内容和自定义字段
@@ -276,23 +282,23 @@ class Nav extends BaseController
                 View::assign('editor', $editor === '2' ? '2' : '1');
                 View::assign('otherCFG', get_system_config());
                 //模型自定义字段
-                $customfields=Db::name('channel_field')->where(['channel_id'=>$nav['channel_id'],'status'=>1,'is_system'=>0])->order('sort asc,id asc')->select()->toArray();
+                $customfields = ChannelField::formFields((int) $nav['channel_id'], (int) $nav['id']);
                 View::assign('customfields', $customfields);
                 $channel_id=$nav['channel_id'];
                 $tableName=get_content_table($channel_id);
                 $fieldStr='doc_id id,content,md_content';
-                $field=Db::name('channelField')->where(['channel_id'=>$channel_id,'is_system'=>0,'status'=>1])->order('sort asc,id asc')->column('name');
-                if($field){
-                    $field = array_map(function($item){
-                        return $item;
-                    }, $field);
-                    $fieldStr=$fieldStr.','.implode(',',$field);
+                $fieldNames = array_column($customfields, 'name');
+                if ($fieldNames) {
+                    $fieldStr .= ',' . implode(',', $fieldNames);
                 }
                 $nav_single=Db::name($tableName)->where('doc_id','=',$nav['id'])->field($fieldStr)->find();
                 if($nav_single){
                     $nav=array_merge($nav,$nav_single);
                 }
-                View::assign('i18nRows', ContentI18n::formRows((int) $nav['id'], ContentI18n::modelFieldDefinitions('nav_model', $tableName, (int) $channel_id)));
+                $translatable = array_merge(['content', 'md_content'], $fieldNames);
+                $definitions = array_filter(ContentI18n::modelFieldDefinitions('nav_model', $tableName, (int) $channel_id),
+                    static fn(array $field): bool => in_array($field['name'], $translatable, true));
+                View::assign('i18nRows', ContentI18n::formRows((int) $nav['id'], $definitions));
                 //旧内容没有 Markdown 源码时，用现有正文初始化编辑器，避免打开后内容为空
                 $markdownContent = (string) ($nav['md_content'] ?? '');
                 View::assign('markdown_content', $markdownContent !== '' ? $markdownContent : (string) ($nav['content'] ?? ''));
@@ -349,6 +355,7 @@ class Nav extends BaseController
             $res = Db::transaction(function () use ($ids, $navRows) {
                 $deleted = Db::name('Nav')->where('id', 'in', $ids)->delete();
                 if ($deleted !== false) {
+                    ChannelField::removeDeletedNavs($ids);
                     $this->deleteNavTranslations($navRows);
                 }
                 return $deleted;
@@ -443,6 +450,7 @@ class Nav extends BaseController
         $deleted = Db::transaction(function () use ($ids, $navRows) {
             $result = Db::name('Nav')->whereIn('id', $ids)->delete();
             if ($result !== false) {
+                ChannelField::removeDeletedNavs($ids);
                 $this->deleteNavTranslations($navRows);
             }
             return $result;
@@ -481,6 +489,7 @@ class Nav extends BaseController
         $navRows = Db::name('Nav')->field('id,channel_id')->whereIn('id', $canDelete)->select()->toArray();
         Db::transaction(function () use ($canDelete, $navRows) {
             Db::name('Nav')->whereIn('id', $canDelete)->delete();
+            ChannelField::removeDeletedNavs($canDelete);
             $this->deleteNavTranslations($navRows);
         });
         //清除导航缓存

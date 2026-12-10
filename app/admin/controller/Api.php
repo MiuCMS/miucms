@@ -262,12 +262,20 @@ class Api extends BaseController
     //验证当前管理员的密码（锁屏解锁用）
     public function check_password()
     {
-        $pwd = (string) get_params('pwd');
-        if ($pwd === '') {
+        $this->requireRequestMethod();
+        if (!valid_admin_csrf()) {
+            return to_assign(1, '请求无效，请刷新页面后重试');
+        }
+        $pwd = $this->request->post('pwd');
+        if (!is_string($pwd) || $pwd === '') {
             return to_assign(1, '请输入管理员密码');
         }
-        $admin = get_login_admin();
-        if (!verify_user_password($pwd, $admin['pwd'], $admin['salt'])) {
+        $admin = Db::name('Admin')->where('id', (int) get_login_admin('id', 0))
+            ->where('status', 1)->field('pwd,salt')->find();
+        if (!$admin) {
+            return to_assign(404, '请先登录');
+        }
+        if (!verify_user_password($pwd, $admin['pwd'], $admin['salt'] ?? '')) {
             return to_assign(1, '密码不正确');
         }
         return to_assign(0, '解锁成功');

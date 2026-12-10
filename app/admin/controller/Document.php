@@ -12,6 +12,7 @@ namespace app\admin\controller;
 use think\App;
 use app\admin\BaseController;
 use app\admin\model\Document as DocumentModel;
+use app\admin\model\ChannelField;
 use app\admin\validate\DocumentValidate;
 use app\home\service\ContentI18n;
 use think\exception\ValidateException;
@@ -338,7 +339,10 @@ class Document extends BaseController{
             if(!isset($param['nav_id']) || empty($param['nav_id'])){
                 return $this->error('参数错误');
             }
-            $nav = Db::name('nav')->where('id','=',$param['nav_id'])->find();
+            $nav = Db::name('nav')->where('id', $param['nav_id'])->where('is_del', 0)->find();
+            if (!$nav) {
+                throw new \think\exception\HttpException(404, '栏目不存在');
+            }
             $channel_id=$nav['channel_id'];
             $this->assignI18nFields(0, (int) $channel_id);
             View::assign('navs', set_recursion(get_navs(0, true)));
@@ -359,7 +363,7 @@ class Document extends BaseController{
             $otherCFG['editor_img_clear_link'] = (string) ($otherCFG['editor_img_clear_link'] ?? '') === '1' ? 1 : 0;
             View::assign('otherCFG', $otherCFG);
             //模型自定义字段
-            $customfields=Db::name('channel_field')->where(['channel_id'=>$channel_id,'status'=>1,'is_system'=>0])->order('sort asc,id asc')->select()->toArray();
+            $customfields = ChannelField::formFields((int) $channel_id, (int) $nav['id'], true);
             View::assign('customfields', $customfields);
             View::assign('playerOptions', config('player.players', []));
             View::assign('playerDefault', config('player.default', 'html5'));
@@ -457,7 +461,7 @@ class Document extends BaseController{
             $otherCFG['editor_img_clear_link'] = (string) ($otherCFG['editor_img_clear_link'] ?? '') === '1' ? 1 : 0;
             View::assign('otherCFG', $otherCFG);
             //模型自定义字段
-            $customfields=Db::name('channel_field')->where(['channel_id'=>$info['channel_id'],'status'=>1,'is_system'=>0])->order('sort asc,id asc')->select()->toArray();
+            $customfields = ChannelField::formFields((int) $info['channel_id'], (int) $info['nav_id'], true);
             View::assign('customfields', $customfields);
             View::assign('playerOptions', config('player.players', []));
             View::assign('playerDefault', config('player.default', 'html5'));

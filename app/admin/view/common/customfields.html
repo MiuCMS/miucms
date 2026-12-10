@@ -1,5 +1,8 @@
 {if condition="isset($customfields) && count($customfields)>0"}
 {volist name="customfields" id="v"}
+{if condition="isset($v.admin_nav_scope)"}
+<div data-custom-field="{$v.name}" data-field-navs="{$v.admin_nav_scope}" style="display:{if condition="$v.admin_nav_hidden"}none{else/}contents{/if};">
+{/if}
 
 {if condition="$v.type eq 'text'"}
     <div class="layui-col-md12" style="height:0;padding: 0;"></div>
@@ -919,7 +922,30 @@ if(typeof window._insertVideoGroupFiles === 'undefined'){
 
 
 
+{if condition="isset($v.admin_nav_scope)"}</div>{/if}
 {/volist}
+
+<script>
+layui.use('form', function () {
+    var form = layui.form;
+    var $ = layui.$;
+    var $nav = $('select[lay-filter="documentNav"]');
+    var $fields = $('[data-custom-field][data-field-navs]');
+    if (!$nav.length || !$fields.length) return;
+
+    function showFields(navId) {
+        $fields.each(function () {
+            var $field = $(this);
+            var visible = JSON.parse($field.attr('data-field-navs')).indexOf(Number(navId)) !== -1;
+            $field.css('display', visible ? 'contents' : 'none');
+            $('[data-doc-model-field="' + $field.attr('data-custom-field') + '"]').toggleClass('layui-hide', !visible);
+        });
+    }
+
+    showFields($nav.val());
+    form.on('select(documentNav)', function (data) { showFields(data.value); });
+});
+</script>
 
 {/if}
 

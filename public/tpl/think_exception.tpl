@@ -90,10 +90,11 @@ if (!function_exists('echo_value')) {
 }
 ?>
 <!DOCTYPE html>
-<html>
+<html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
     <title>错误</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex,nofollow" />
     <style>
         /* Base */
@@ -279,6 +280,129 @@ if (!function_exists('echo_value')) {
             border-top: 1px solid #eee;
         }
 
+        .error-page {
+            box-sizing: border-box;
+            min-height: 100vh;
+            min-height: 100svh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            background: #f4f6fa;
+            color: #172438;
+            font-family: system-ui, "Microsoft YaHei", sans-serif;
+        }
+        .error-panel {
+            box-sizing: border-box;
+            width: min(100%, 500px);
+            padding: clamp(24px, 6vw, 44px);
+            border: 1px solid #dce4ef;
+            border-radius: 14px;
+            background: #fff;
+            text-align: center;
+        }
+        .error-panel h1 {
+            margin: 0;
+            font-size: clamp(24px, 4vw, 32px);
+            font-weight: 650;
+            line-height: 1.3;
+        }
+        .error-retry {
+            margin: 12px 0 0;
+            color: #536176;
+            line-height: 1.6;
+        }
+        .error-reference {
+            margin: 28px 0 0;
+            padding-top: 20px;
+            border-top: 1px solid #e1e8f0;
+            font-size: 14px;
+            color: #45556d;
+        }
+        .error-reference dd {
+            margin: 8px 0 0;
+        }
+        .error-reference code {
+            display: inline-block;
+            box-sizing: border-box;
+            max-width: 100%;
+            padding: 8px 12px;
+            border-radius: 6px;
+            background: #edf2fb;
+            color: #254b86;
+            font-family: Consolas, "SFMono-Regular", monospace;
+            line-height: 1.45;
+            overflow-wrap: anywhere;
+            user-select: all;
+        }
+        .error-page .copyright,
+        .exception-debug .copyright {
+            border: 0;
+            padding: 0;
+            color: #536176;
+            text-align: center;
+            font-size: 13px;
+        }
+        .error-page .copyright a,
+        .exception-debug .copyright a {
+            color: #395682;
+            text-underline-offset: 3px;
+        }
+
+        .exception-debug {
+            box-sizing: border-box;
+            max-width: 1120px;
+            min-height: 100vh;
+            margin: 0 auto;
+            padding: clamp(12px, 3vw, 32px);
+            background: #f4f6fa;
+            color: #172438;
+            font-family: system-ui, "Microsoft YaHei", sans-serif;
+        }
+        .exception-debug .exception,
+        .exception-debug .exception-var,
+        .exception-debug .echo {
+            margin: 0 0 18px;
+            overflow: hidden;
+            border: 1px solid #dce4ef;
+            border-radius: 14px;
+            background: #fff;
+        }
+        .exception-debug .exception .message,
+        .exception-debug .exception .trace,
+        .exception-debug .exception-var,
+        .exception-debug .echo {
+            padding: clamp(14px, 3vw, 24px);
+        }
+        .exception-debug .exception .message,
+        .exception-debug .exception .trace {
+            border: 0;
+            border-radius: 0;
+            overflow-wrap: anywhere;
+        }
+        .exception-debug .exception .message h1 {
+            font: 650 clamp(18px, 3vw, 26px)/1.4 system-ui, "Microsoft YaHei", sans-serif;
+        }
+        .exception-debug h2 {
+            margin-top: 0;
+            border-color: #e1e8f0;
+            color: #2859a0;
+            line-height: 1.5;
+        }
+        .exception-debug .exception .source-code {
+            padding: 10px 12px;
+            border: 0;
+            border-block: 1px solid #e1e8f0;
+            background: #f7f9fc;
+        }
+        .exception-debug .exception-var table td:first-child {
+            white-space: normal;
+        }
+        .exception-debug .exception-var table caption small {
+            color: #536176;
+        }
+
         /* SPAN elements with the classes below are added by prettyprint. */
         pre.prettyprint .pln { color: #000 }  /* plain text */
         pre.prettyprint .str { color: #080 }  /* string content */
@@ -295,8 +419,9 @@ if (!function_exists('echo_value')) {
         pre.prettyprint .fun { color: red }  /* a function name */
     </style>
 </head>
-<body>
-    <?php if (\think\facade\App::isDebug()) { ?>
+<?php $debugMode = \think\facade\App::isDebug(); ?>
+<body class="<?php echo $debugMode ? 'exception-debug' : 'error-page'; ?>">
+    <?php if ($debugMode) { ?>
         <?php foreach ($traces as $index => $trace) { ?>
     <div class="exception">
         <div class="message">
@@ -342,9 +467,18 @@ if (!function_exists('echo_value')) {
     </div>
         <?php } ?>
     <?php } else { ?>
-    <div class="exception">
-        <div class="info"><h1><?php echo htmlentities($message); ?></h1></div>
-    </div>
+    <main class="error-panel" aria-labelledby="error-title">
+        <?php if (isset($error_id)) { ?>
+        <h1 id="error-title">😔页面暂时无法打开</h1>
+        <p class="error-retry">请稍后重试。</p>
+        <dl class="error-reference">
+            <dt>错误编号</dt>
+            <dd><code><?php echo htmlspecialchars($error_id, ENT_QUOTES, 'UTF-8'); ?></code></dd>
+        </dl>
+        <?php } else { ?>
+        <h1 id="error-title"><?php echo htmlentities($message); ?></h1>
+        <?php } ?>
+    </main>
     <?php } ?>
     
     <?php if (!empty($datas)) { ?>
@@ -394,10 +528,10 @@ if (!function_exists('echo_value')) {
     <?php } ?>
 
     <div class="copyright">
-        <a title="米柚CMS" href="http://www.miucms.com">米柚CMS</a>
+        <a title="米柚CMS" tar="_blank" href="http://www.miucms.com">米柚CMS</a>
         <span>—— 让建站更简单！</span>
     </div>
-    <?php if (\think\facade\App::isDebug()) { ?>
+    <?php if ($debugMode) { ?>
     <script>
         function $(selector, node){
             var elements;
